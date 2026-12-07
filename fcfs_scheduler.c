@@ -283,6 +283,29 @@ void scheduler()
     }
 }
 
+void display()
+{
+
+    printf("\nPID\tNAME\tCPU\tIO\tTURN\tWAIT\tSTATUS\n");
+
+    while (terminated.front != NULL)
+    {
+
+        PCB *p = dequeue(&terminated);
+
+        int turn = p->completion;
+        int wait = turn - p->cpu_done - p->io_done;
+
+        printf("%d\t%s\t%d\t%d\t%d\t%d\t",p->pid, p->name, p->burst,p->io_duration, turn, wait);
+
+        if (p->killed)
+            printf("KILLED at %d\n", p->completion);
+        else
+            printf("OK\n");
+
+        free(p);
+    }
+}
 
 int main()
 {
@@ -339,7 +362,7 @@ int main()
     }
 
     scheduler();
-    //display();
+    display();
 
     return 0;
 }
