@@ -42,34 +42,25 @@ void insert(int value)
     pthread_mutex_unlock(&mutex);
 }
 
-
 int remove_element()
 {
     pthread_mutex_lock(&mutex);
-
     while(count == 0 && finished_producers < P)
     {
         pthread_cond_wait(&not_empty, &mutex);
     }
-
     if(count == 0 && finished_producers == P)
     {
         pthread_mutex_unlock(&mutex);
         return -1;
     }
-
     int value = buffer[front];
-
     front = (front + 1) % capacity;
     count--;
-
     pthread_cond_signal(&not_full);
-
     pthread_mutex_unlock(&mutex);
-
     return value;
 }
-
 
 void* produce(void* arg)
 {
@@ -105,26 +96,29 @@ void* consume(void* arg)
 int main()
 {
     scanf("%d %d %d %d", &N, &P, &C, &capacity);
+
     arr = malloc(N * sizeof(int));
     buffer = malloc(capacity * sizeof(int));
+
     for(int i = 0; i < N; i++)
     {
         scanf("%d", &arr[i]);
     }
+
     pthread_mutex_init(&mutex, NULL);
     pthread_cond_init(&not_full, NULL);
     pthread_cond_init(&not_empty, NULL);
+
     pthread_t producers[P], consumers[C];
     struct thread_data data[P];
-
     for(int i = 0; i < C; i++)
     {
         pthread_create(&consumers[i], NULL, consume, NULL);
     }
-
     int base = N / P;
     int remainder = N % P;
     int start = 0;
+
     for(int i = 0; i < P; i++)
     {
         int elements = base + (i < remainder ? 1 : 0);
@@ -134,6 +128,16 @@ int main()
 
         start = data[i].end;
         pthread_create(&producers[i], NULL, produce, &data[i]);
+    }
+
+    for(int i = 0; i < P; i++)
+    {
+        pthread_join(producers[i], NULL);
+    }
+
+    for(int i = 0; i < C; i++)
+    {
+        pthread_join(consumers[i], NULL);
     }
 
     printf("Total elements consumed: %d\n", total_consumed);
